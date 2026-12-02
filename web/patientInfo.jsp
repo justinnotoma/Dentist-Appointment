@@ -1,3 +1,12 @@
+<%@ page import="main.Business.Patient" %>
+<%@ page import="main.Business.AppointmentList" %>
+<%@ page import="java.util.ArrayList" %>
+<%@ page import="main.Business.Appointment" %>
+<%@ page import="java.time.format.DateTimeFormatter" %>
+<%@ page import="java.time.format.DateTimeFormatterBuilder" %>
+<%@ page import="java.util.Locale" %>
+<%@ page import="java.time.LocalDate" %>
+<%@ page import="java.util.Arrays" %>
 <!--
 Class: CIST 2373 Java Programming III
 Term: Fall 2026
@@ -21,71 +30,84 @@ By turning in this code, I Pledge:
 </head>
 <body>
     <header class="welcome-header">
-        <h1>Welcome, Jimmy</h1>
+        <jsp:useBean id="p1" class="main.Business.Patient" scope="session" />
+        <h1>Welcome, <jsp:getProperty name="p1" property="firstName"/></h1>
         <a href="./index.html"> Logout <img src="./assets/icons/logoutIcon.svg" alt="Logout icon"> </a>
     </header>
 
     <main>
         <!-- Patient Appointment Information -->
-        <header>
-            <h2>Appointment Information</h2>
-            <h3>May</h3>
-        </header>
+            <%
+                ArrayList<Appointment> appointmentList = p1.getAppointmentList();
 
-        <!-- Date containers -->
-        <section>
-            <div class="date-container">
-                <div class="date">
-                    <p>Mon</p>
-                    <p>29</p>
-                </div>
-            </div>
-            <div class="date-container">
-                <div class="date">
-                    <p>Tues</p>
-                    <p>30</p>
-                </div>
-            </div>
-            <div class="date-container">
-                <div class="date">
-                    <p>Wed</p>
-                    <p>1</p>
-                </div>
+                if (appointmentList.isEmpty()) {
+                    out.println("<p>Temp</p>");
+                } else {
+//                    Get date
+                    Appointment a1 = appointmentList.getFirst();
+                    String apptDateTime = a1.getApptDateTime();
 
-                <div class="info">
-                    <p>Cavity</p>
-                    <p>Fill a cavity</p>
+                    String time = apptDateTime.split(",")[2];
+                    DateTimeFormatter formatter = new DateTimeFormatterBuilder()
+                            .parseCaseInsensitive()
+                            .appendPattern("MMM d, yyyy, ha")
+                            .toFormatter(Locale.ENGLISH);
+                    LocalDate date = LocalDate.parse(apptDateTime, formatter);
 
-                    <p>$319.00</p>
-                    <p>9:00 AM</p>
-                    
-                </div>
-            </div>
-            <div class="date-container">
-                <div class="date">
-                    <p>Thur</p>
-                    <p>2</p>
-                </div>
-            </div>
-            <div class="date-container">
-                <div class="date">
-                    <p>Fri</p>
-                    <p>3</p>
-                </div>
-            </div>
-            <div class="date-container">
-                <div class="date">
-                    <p>Sat</p>
-                    <p>4</p>
-                </div>
-            </div>
-            <div class="date-container">
-                <div class="date">
-                    <p>Sun</p>
-                    <p>5</p>
-                </div>
-            </div>
-        </section>
+                    String month = String.valueOf(date.getMonth());
+                    int day = date.getDayOfMonth();
+                    int year = date.getYear();
+                    String dayOfWeek = String.valueOf(date.getDayOfWeek());
+
+//                    Set header
+                    out.println("<header>");
+                    out.println("<h2>Appointment Information</h2>");
+                    out.println("<h3>" + month + "</h3>");
+                    out.println("</header>");
+
+//                    Get the day of the week
+                    String[][] daysOfWeek = {{"SUNDAY", "Sun"}, {"MONDAY", "Mon"}, {"TUESDAY", "Tues"}, {"WEDNESDAY", "Wed"}, {"THURSDAY", "Thus"}, {"FRIDAY", "Fri"}, {"SATURDAY", "Sat"}};
+                    int dayOfWeekIndex = 0;
+
+                    for (int i = 0; i < daysOfWeek.length; i++) {
+                        if (daysOfWeek[i][0].equals(dayOfWeek)) dayOfWeekIndex = i;
+                    }
+
+//                    Create Date container
+                    out.println("<section>");
+                    for (int i = 0; i < 7; i++) {
+                        if (daysOfWeek[i][0].equals(dayOfWeek)) {
+                            System.out.println("test");
+                            out.println("<div class='date-container'>" +
+                                            "<div class='date'>" +
+                                                "<p>" + daysOfWeek[i][1] + "</p>" +
+                                                "<p>" + day + "</p>" +
+                                            "</div>" +
+                                            "<div class='info'>" +
+                                                "<p>" + a1.getProcName() + "</p>" +
+                                                "<p>" + a1.getProDesc() + "</p>" +
+                                                "<p>$" + a1.getCost() + "</p>" +
+                                                "<p>" + time + "</p>" +
+                                            "</div>" +
+                                        "</div>"
+                            );
+                        } else {
+                            int currentDay = date.minusDays(dayOfWeekIndex - i).getDayOfMonth();
+                            date.minusDays(i).getDayOfWeek();
+                            out.println("<div class='date-container'>" +
+                                            "<div class='date'>" +
+                                                "<p>" + daysOfWeek[i][1] + "</p>" +
+                                                "<p>" + currentDay + "</p>" +
+                                            "</div>" +
+                                        "</div>"
+                            );
+                        }
+                    }
+                    out.println("</section>");
+
+                }
+
+            %>
     </main>
 
     <aside>
@@ -102,32 +124,32 @@ By turning in this code, I Pledge:
             <tbody>
                 <tr>
                     <td>ID</td>
-                    <td>A900</td>
+                    <td><jsp:getProperty name="p1" property="patID"/></td>
                 </tr>
 
                 <tr>
                     <td>Password</td>
-                    <td>1234</td>
+                    <td><jsp:getProperty name="p1" property="password"/></td>
                 </tr>
                 <tr>
                     <td>First Name</td>
-                    <td>Jimmy</td>
+                    <td><jsp:getProperty name="p1" property="firstName"/></td>
                 </tr>
                 <tr>
                     <td>Last Name</td>
-                    <td>Hawkins</td>
+                    <td><jsp:getProperty name="p1" property="lastName"/></td>
                 </tr>
                 <tr>
                     <td>Address</td>
-                    <td>Marietta</td>
+                    <td><jsp:getProperty name="p1" property="addr"/></td>
                 </tr>
                 <tr>
                     <td>Email</td>
-                    <td>jhawk@yahoo.com</td>
+                    <td><jsp:getProperty name="p1" property="email"/></td>
                 </tr>
                 <tr>
                     <td>Insurance Company</td>
-                    <td>Cigna</td>
+                    <td><jsp:getProperty name="p1" property="insCo"/></td>
                 </tr>
             </tbody>
             

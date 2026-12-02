@@ -3,6 +3,7 @@ package main.Business;
 import io.github.cdimascio.dotenv.Dotenv;
 
 import java.sql.*;
+import java.util.ArrayList;
 
 public class Patient {
     private String patID;
@@ -12,6 +13,7 @@ public class Patient {
     private String addr;
     private String email;
     private String insCo;
+    public AppointmentList appointmentList = new AppointmentList();
 
     public Patient() {
         patID = "A0";
@@ -66,6 +68,34 @@ public class Patient {
                 setInsCo(data.getString("insCo"));
             }
 
+            selectAppointments(getPatID());
+
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public void selectAppointments(String patID) {
+        try {
+            Connection conn = createConnection();
+            PreparedStatement stmt = conn.prepareStatement("SELECT * FROM Appointments a1, Procedures p1 WHERE a1.procCode = p1.procCode AND a1.patId = ?");
+            stmt.setString(1, patID);
+            ResultSet data = stmt.executeQuery();
+
+            if (data.next()) {
+                String apptDateTime = data.getString("apptDateTime");
+                String patId = data.getString("patId");
+                String dentId = data.getString("dentId");
+                String procCode = data.getString("procCode");
+                String procName = data.getString("procName");
+                String procDesc = data.getString("procDesc");
+                float cost = data.getFloat("cost");
+
+                Appointment a1 = new Appointment(apptDateTime, patId, dentId, procCode, procName, procDesc, cost);
+                appointmentList.addAppointment(a1);
+            }
         } catch (SQLException e) {
             throw new RuntimeException(e);
         } catch (Exception e) {
@@ -81,6 +111,7 @@ public class Patient {
     public String getAddr() { return addr; }
     public String getEmail() { return email; }
     public String getInsCo() { return insCo; }
+    public ArrayList<Appointment> getAppointmentList() { return appointmentList.getList(); }
 
     public void setPatID(String patID) { this.patID = patID; }
     public void setPassword(String password) { this.password = password; }
