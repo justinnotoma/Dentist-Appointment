@@ -24,19 +24,27 @@ public class LoginServlet extends HttpServlet {
             email = request.getParameter("email");
             password = request.getParameter("password");
 
+            HttpSession ses1 = request.getSession();
+
             Patient p1 = new Patient();
             p1.selectDB(email);
             Dentist d1 = new Dentist();
             d1.selectDB(email);
 
             if (p1.getEmail().isEmpty() && d1.getEmail().isEmpty()) {
+//                Invalid Login
                 RequestDispatcher rd = request.getRequestDispatcher("errorLogin.html");
                 rd.forward(request, response);
             } else if (p1.getEmail().equals(email) && p1.getPassword().equals(password)) {
-                System.out.println("Patient access granted");
+//                Valid login for patient
+                ses1.setAttribute("p1", p1);
+                RequestDispatcher rd = request.getRequestDispatcher("patientInfo.jsp");
+                rd.forward(request, response);
             } else if (d1.getEmail().equals(email) && d1.getPassword().equals(password)) {
+//                Valid login for Dentist
                 System.out.println("Dentist access granted");
             } else {
+//                Invalid Login
                 RequestDispatcher rd = request.getRequestDispatcher("errorLogin.html");
                 rd.forward(request, response);
             }

@@ -1,7 +1,7 @@
 package main.Business;
 
 
-import java.sql.Date;
+
 
 public class Appointment {
     private String apptDateTime;
