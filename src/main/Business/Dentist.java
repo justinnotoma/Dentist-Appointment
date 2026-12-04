@@ -3,6 +3,7 @@ package main.Business;
 import io.github.cdimascio.dotenv.Dotenv;
 
 import java.sql.*;
+import java.util.ArrayList;
 
 public class Dentist {
     String id;
@@ -11,6 +12,7 @@ public class Dentist {
     String lastName;
     String email;
     int office;
+    public AppointmentList appointmentList = new AppointmentList();
 
     public Dentist() {
         id = "";
@@ -61,6 +63,32 @@ public class Dentist {
                 setEmail(data.getString("email"));
                 setOffice(data.getInt("office"));
             }
+
+            selectAppointments(id);
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public void selectAppointments(String denID) {
+        try {
+            Connection conn = createConnection();
+            PreparedStatement stmt = conn.prepareStatement("SELECT * FROM Appointments a1, Procedures p1 WHERE p1.procCode = a1.procCode AND a1.dentId=?");
+            stmt.setString(1, denID);
+            ResultSet data = stmt.executeQuery();
+
+            while (data.next()) {
+                String apptDateTime = data.getString("apptDateTime");
+                String patId = data.getString("patId");
+                String procCode = data.getString("procCode");
+                String procName = data.getString("procName");
+                String procDesc = data.getString("procDesc");
+                float cost = data.getFloat("cost");
+
+                Appointment a1 = new Appointment(apptDateTime, patId, denID, procCode, procName, procDesc, cost);
+                appointmentList.addAppointment(a1);
+            }
+
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }
@@ -73,6 +101,7 @@ public class Dentist {
     public String getLastName() { return lastName; }
     public String getEmail() { return email; }
     public int getOffice() { return office; }
+    public ArrayList<Appointment> getAppointmentList() { return appointmentList.getList(); }
 
     public void setId(String id) { this.id = id; }
     public void setPassword(String password) { this.password = password; }
@@ -80,5 +109,4 @@ public class Dentist {
     public void setLastName(String lastName) { this.lastName = lastName; }
     public void setEmail(String email) { this.email = email; }
     public void setOffice(int office) { this.office = office; }
-
 }

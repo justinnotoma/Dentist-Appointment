@@ -42,7 +42,9 @@ public class LoginServlet extends HttpServlet {
                 rd.forward(request, response);
             } else if (d1.getEmail().equals(email) && d1.getPassword().equals(password)) {
 //                Valid login for Dentist
-                System.out.println("Dentist access granted");
+                ses1.setAttribute("d1", d1);
+                RequestDispatcher rd = request.getRequestDispatcher("dentistInfo.jsp");
+                rd.forward(request, response);
             } else {
 //                Invalid Login
                 RequestDispatcher rd = request.getRequestDispatcher("errorLogin.html");
