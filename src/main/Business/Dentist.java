@@ -70,6 +70,28 @@ public class Dentist {
         }
     }
 
+    public void selectDBByID(String id) {
+        try {
+            Connection conn = createConnection();
+            PreparedStatement stmt = conn.prepareStatement("SELECT * FROM Dentists WHERE id=?");
+            stmt.setString(1, id);
+            ResultSet data = stmt.executeQuery();
+
+            if (data.next()) {
+                setId(data.getString("id"));
+                setPassword(data.getString("passwd"));
+                setFirstName(data.getString("firstName"));
+                setLastName(data.getString("lastName"));
+                setEmail(data.getString("email"));
+                setOffice(data.getInt("office"));
+            }
+
+            selectAppointments(id);
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
     public void selectAppointments(String denID) {
         try {
             Connection conn = createConnection();
@@ -88,6 +110,25 @@ public class Dentist {
                 Appointment a1 = new Appointment(apptDateTime, patId, denID, procCode, procName, procDesc, cost);
                 appointmentList.addAppointment(a1);
             }
+
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public void updateInfo(String dentID, String password, String firstName, String lastName, String email, int office) {
+        try {
+            Connection conn = createConnection();
+            PreparedStatement stmt = conn.prepareStatement("UPDATE Dentists SET passwd=?, firstName=?, lastName=?, email=?, office=? WHERE id=?");
+            stmt.setString(1, password);
+            stmt.setString(2, firstName);
+            stmt.setString(3, lastName);
+            stmt.setString(4, email);
+            stmt.setInt(5, office);
+            stmt.setString(6, dentID);
+
+            int data = stmt.executeUpdate();
+            System.out.println(data);
 
         } catch (SQLException e) {
             throw new RuntimeException(e);
